@@ -1,4 +1,4 @@
-package me.lukiiy.nameplates
+package me.lukiiy.nameplates.entity
 
 import net.kyori.adventure.text.Component
 import org.bukkit.entity.Player
