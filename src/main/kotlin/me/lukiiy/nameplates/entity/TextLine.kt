@@ -19,16 +19,21 @@ class TextLine(owner: Player) : PlatePart(owner) {
     }
 
     fun data(text: Component, style: LineStyle, sneaking: Boolean): ClientboundSetEntityDataPacket {
+        val isVanilla = style.type == LineType.NAMETAG
+        val nmsComponent = PaperAdventure.asVanilla(text)
         var flags = 0
 
         if (style.shadow) flags = flags or 1
         if (style.seeThrough && !sneaking) flags = flags or 2
 
         entity.apply {
-            this.text = PaperAdventure.asVanilla(text)
+            this.text = if (isVanilla) PaperAdventure.asVanilla(Component.empty()) else nmsComponent
+            customName = if (isVanilla) nmsComponent else null
+            isCustomNameVisible = isVanilla
+            isShiftKeyDown = isVanilla && sneaking // for the nametag renderer
             textOpacity = if (sneaking) 0x59 else -1
             this.flags = flags.toByte()
-            entityData.set(Display.TextDisplay.DATA_BACKGROUND_COLOR_ID, style.background)
+            entityData.set(Display.TextDisplay.DATA_BACKGROUND_COLOR_ID, if (isVanilla) 0 else style.background)
             setTransformation(Transformation(Vector3f(), Quaternionf(), Vector3f(style.scale, style.scale, style.scale), Quaternionf()))
         }
 
