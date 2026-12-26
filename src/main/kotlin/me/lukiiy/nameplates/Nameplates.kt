@@ -24,9 +24,12 @@ class Nameplates : JavaPlugin() {
         lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) { it.registrar().apply {
             register(Cmd.register(), "Main command for Nameplates.", listOf("nameplates"))
         } }
+
+        HideNametagPacket.hook()
     }
 
     override fun onDisable() {
+        HideNametagPacket.unhook()
         server.onlinePlayers.forEach { manager.unregister(it) }
     }
 
