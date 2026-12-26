@@ -1,6 +1,7 @@
 package me.lukiiy.nameplates
 
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent
+import io.papermc.paper.event.player.PlayerUntrackEntityEvent
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -18,12 +19,14 @@ class Echo : Listener {
     fun quit(e: PlayerQuitEvent) = manager.unregister(e.player)
 
     @EventHandler
+    fun untrack(e: PlayerUntrackEntityEvent) {
+        val holder = e.entity as? Player ?: return
+
+        manager.forget(holder, e.player)
     }
 
     @EventHandler
-    fun worldChange(e: PlayerChangedWorldEvent) {
-        plugin.manager.refresh(e.getPlayer())
-    }
+    fun world(e: PlayerChangedWorldEvent) = manager.forget(e.player, e.player) // self
 
     @EventHandler
     fun respawn(e: PlayerPostRespawnEvent) = manager.forget(e.player, e.player) // self
