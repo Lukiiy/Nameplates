@@ -1,28 +1,23 @@
 package me.lukiiy.nameplates
 
+import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent
+import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.player.*
 
 class Echo : Listener {
-    private val plugin: Nameplates
-        get() = Nameplates.instance
+    private val manager
+        get() = Nameplates.instance.manager
 
     @EventHandler
-    fun join(e: PlayerJoinEvent) {
-        plugin.manager.register(e.getPlayer())
-
-        plugin.server.globalRegionScheduler.run(plugin) { plugin.manager.refreshAll() }
-    }
+    fun join(e: PlayerJoinEvent) = manager.register(e.player)
 
     @EventHandler
-    fun quit(e: PlayerQuitEvent) {
-        plugin.manager.unregister(e.getPlayer())
-    }
+    fun quit(e: PlayerQuitEvent) = manager.unregister(e.player)
 
     @EventHandler
-    fun tp(e: PlayerTeleportEvent) {
-        plugin.server.globalRegionScheduler.run(plugin) { plugin.manager.refresh(e.getPlayer()) }
     }
 
     @EventHandler
@@ -31,7 +26,8 @@ class Echo : Listener {
     }
 
     @EventHandler
-    fun sneak(e: PlayerToggleSneakEvent) {
-        e.player.scheduler.run(plugin, { _ -> plugin.manager.updateSneak(e.player, e.isSneaking) }, null)
-    }
+    fun respawn(e: PlayerPostRespawnEvent) = manager.forget(e.player, e.player) // self
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun sneak(e: PlayerToggleSneakEvent) = manager.update(e.player, e.isSneaking)
 }
