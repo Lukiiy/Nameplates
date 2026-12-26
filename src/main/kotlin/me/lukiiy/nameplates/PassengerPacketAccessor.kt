@@ -8,10 +8,10 @@ object PassengerPacketAccessor {
     private val constructor = ClientboundSetPassengersPacket::class.java.getDeclaredConstructor(FriendlyByteBuf::class.java).apply { isAccessible = true }
 
     fun build(vehicleId: Int, passengerIds: IntArray): ClientboundSetPassengersPacket {
-        val byteBuf = FriendlyByteBuf(Unpooled.buffer())
-
-        byteBuf.writeVarInt(vehicleId)
-        byteBuf.writeVarIntArray(passengerIds)
+        val byteBuf = FriendlyByteBuf(Unpooled.buffer()).apply {
+            writeVarInt(vehicleId)
+            writeVarIntArray(passengerIds)
+        }
 
         return constructor.newInstance(byteBuf)
     }
