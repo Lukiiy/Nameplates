@@ -15,7 +15,7 @@ import org.bukkit.entity.Player
 import org.joml.Quaternionf
 import org.joml.Vector3f
 
-class PlateEntity(private val holder: Player, type: Line.Type) {
+class PlateEntity(private val holder: Player, private val type: Line.Type, bare: Boolean = false) {
     private val level = holder.asNMS().level()
     private val base = Interaction(EntityTypes.INTERACTION, level).apply {
         width = 0f
@@ -23,7 +23,7 @@ class PlateEntity(private val holder: Player, type: Line.Type) {
         isInvisible = true
     }
 
-    private val display = if (type != Line.Type.DISPLAY) null else Display.TextDisplay(EntityTypes.TEXT_DISPLAY, level).apply {
+    private val display = if (bare) null else Display.TextDisplay(EntityTypes.TEXT_DISPLAY, level).apply {
         billboardConstraints = Display.BillboardConstraints.CENTER
         entityData.set(Display.TextDisplay.DATA_LINE_WIDTH_ID, 10_000)
     }
@@ -49,25 +49,19 @@ class PlateEntity(private val holder: Player, type: Line.Type) {
 
     fun data(text: Component, style: Line.Style, height: Float, sneaking: Boolean): List<ClientboundSetEntityDataPacket> {
         val vanilla = PaperAdventure.asVanilla(text)
+        val tag = type == Line.Type.NAMETAG
         val flags = (if (style.shadow) 1 else 0) or (if (style.seeThrough && !sneaking) 2 else 0)
 
-        base.apply {
-            this.height = height
-
-            if (display == null) {
-                customName = vanilla
-                isCustomNameVisible = true
-                isShiftKeyDown = sneaking
-
-                return listOf(data(this))
-            }
-        }
+        base.height = height
 
         display!!.apply {
-            this.text = vanilla
+            customName = if (tag) vanilla else null
+            isCustomNameVisible = tag
+            isShiftKeyDown = tag && sneaking
+            this.text = if (tag) net.minecraft.network.chat.Component.empty() else vanilla
             this.textOpacity = if (sneaking) 0x59 else -1
             this.flags = flags.toByte()
-            entityData.set(Display.TextDisplay.DATA_BACKGROUND_COLOR_ID, style.background)
+            entityData.set(Display.TextDisplay.DATA_BACKGROUND_COLOR_ID, if (tag) 0 else style.background)
             setTransformation(Transformation(Vector3f(), Quaternionf(), Vector3f(style.scale, style.scale, style.scale), Quaternionf()))
         }
 
