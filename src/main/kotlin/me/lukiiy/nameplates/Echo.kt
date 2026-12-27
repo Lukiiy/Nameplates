@@ -22,14 +22,14 @@ class Echo : Listener {
     fun untrack(e: PlayerUntrackEntityEvent) {
         val holder = e.entity as? Player ?: return
 
-        manager.forget(holder, e.player)
+        manager.stateReset(holder, e.player)
     }
 
     @EventHandler
-    fun world(e: PlayerChangedWorldEvent) = manager.forget(e.player, e.player) // self
+    fun world(e: PlayerChangedWorldEvent) = manager.stateReset(e.player, e.player) // self
 
     @EventHandler
-    fun respawn(e: PlayerPostRespawnEvent) = manager.forget(e.player, e.player) // self
+    fun respawn(e: PlayerPostRespawnEvent) = manager.stateReset(e.player, e.player) // self
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun sneak(e: PlayerToggleSneakEvent) = manager.update(e.player, e.isSneaking)
