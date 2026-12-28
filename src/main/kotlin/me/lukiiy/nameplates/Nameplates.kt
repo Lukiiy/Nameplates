@@ -6,7 +6,6 @@ import org.bukkit.plugin.java.JavaPlugin
 class Nameplates : JavaPlugin() {
     lateinit var manager: NametagManager
 
-    var viewDist: Int = 0
     var updateTicks: Long = 20
     var verticalOffset: Double = 0.0
     var lineGap: Double = .7
@@ -39,9 +38,8 @@ class Nameplates : JavaPlugin() {
     }
 
     internal fun reloadComms() {
-        viewDist = config.getInt("viewDist", 32)
         updateTicks = config.getLong("updateTicks", 20)
         verticalOffset = config.getDouble("verticalOffset", .35)
-        lineGap = config.getDouble( "lineGap", .7 )
+        lineGap = config.getDouble("lineGap", .7)
     }
 }

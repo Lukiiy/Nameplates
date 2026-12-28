@@ -94,7 +94,7 @@ class NametagManager {
         val group = groups[holder] ?: return
 
         synchronized(group) {
-            val dist = Nameplates.instance.viewDist.toDouble().pow(2)
+            val range = if (sneaking) 32.0 else 64.0
             val wanted = HashSet(holder.trackedBy)
 
             if (holder in self) wanted.add(holder)
@@ -105,7 +105,7 @@ class NametagManager {
 
             group.runs++
             for (viewer in wanted) {
-                val far = viewer.world != holder.world || viewer.location.distanceSquared(holder.location) > dist
+                val far = viewer.world != holder.world || viewer.location.distanceSquared(holder.location) > range * range
 
                 render(group, holder, viewer, if (invisible || far) emptyMap() else lines(holder, viewer), sneaking)
             }
