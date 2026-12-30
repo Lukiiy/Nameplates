@@ -1,13 +1,18 @@
 package me.lukiiy.nameplates
 
+import io.papermc.paper.adventure.PaperAdventure
 import me.lukiiy.nameplates.Utils.asNMS
 import net.kyori.adventure.text.Component
+import net.minecraft.network.chat.numbers.StyledFormat
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBundlePacket
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket
+import net.minecraft.world.scores.DisplaySlot
 import org.bukkit.GameMode
 import org.bukkit.NamespacedKey
+import org.bukkit.attribute.Attribute
+import org.bukkit.craftbukkit.scoreboard.CraftScoreboard
 import org.bukkit.entity.Player
 import org.bukkit.scoreboard.Team
 import java.util.concurrent.ConcurrentHashMap
@@ -38,6 +43,7 @@ class NametagManager {
         val plugin = Nameplates.instance
 
         global[NamespacedKey(Nameplates.instance, "name")] = BakedLine(0, Line.Style(Line.Type.NAMETAG)) { holder, _ -> holder.teamDisplayName() }
+        global[NamespacedKey(plugin, "below_name")] = BakedLine(-1, Line.Style(Line.Type.NAMETAG), ::belowName)
 
         plugin.server.globalRegionScheduler.runAtFixedRate(plugin, { _ -> refreshAll() }, 1, plugin.updateTicks.coerceAtLeast(1))
     }
@@ -285,5 +291,17 @@ class NametagManager {
     fun clearNamespace(key: String) {
         global.keys.removeIf { it.namespace == key }
         exclusive.values.forEach { a -> a.keys.removeIf { it.namespace == key } }
+    }
+
+    private fun belowName(holder: Player, viewer: Player): Component? {
+        val board = (viewer.scoreboard as CraftScoreboard).handle
+        val below = board.getDisplayObjective(DisplaySlot.BELOW_NAME) ?: return null
+
+        if (holder.world != viewer.world || holder.location.distanceSquared(viewer.location) > (holder.getAttribute(Attribute.BELOW_NAME_DISTANCE)?.value ?: 10.0).pow(2)) return null
+
+        val format = below.numberFormatOrDefault(StyledFormat.NO_STYLE)
+        val value = board.getPlayerScoreInfo(holder.asNMS(), below)?.formatValue(format) ?: format.format(0)
+
+        return Component.empty().append(PaperAdventure.asAdventure(value)).appendSpace().append(PaperAdventure.asAdventure(below.displayName))
     }
 }
