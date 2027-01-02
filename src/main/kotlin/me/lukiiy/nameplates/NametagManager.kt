@@ -8,6 +8,7 @@ import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBundlePacket
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket
+import net.minecraft.world.effect.MobEffects
 import net.minecraft.world.scores.DisplaySlot
 import org.bukkit.GameMode
 import org.bukkit.NamespacedKey
@@ -112,8 +113,9 @@ class NametagManager {
             group.runs++
             for (viewer in wanted) {
                 val far = viewer.world != holder.world || viewer.location.distanceSquared(holder.location) > range * range
+                val dim = sneaking || (Nameplates.instance.dimWhileBlind && viewer.asNMS().let { it.hasEffect(MobEffects.BLINDNESS) || it.hasEffect(MobEffects.DARKNESS) })
 
-                render(group, holder, viewer, if (invisible || far) emptyMap() else lines(holder, viewer), sneaking)
+                render(group, holder, viewer, if (invisible || far) emptyMap() else lines(holder, viewer), dim)
             }
         }
     }
