@@ -8,7 +8,6 @@ class Nameplates : JavaPlugin() {
 
     var updateTicks: Long = 20
     var verticalOffset: Double = 0.0
-    var lineGap: Double = .7
 
     override fun onEnable() {
         saveDefaultConfig()
@@ -40,6 +39,5 @@ class Nameplates : JavaPlugin() {
     internal fun reloadComms() {
         updateTicks = config.getLong("updateTicks", 20)
         verticalOffset = config.getDouble("verticalOffset", .35)
-        lineGap = config.getDouble("lineGap", .7)
     }
 }
